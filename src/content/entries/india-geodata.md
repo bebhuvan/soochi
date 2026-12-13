@@ -1,13 +1,13 @@
 ---
 name: India Geodata
 url: https://github.com/yashveeeeeeer/india-geodata
-blurb: Unified repository of open geospatial data for India, covering administrative boundaries, transport, hydrology, environment, and an in-browser map maker
+blurb: Open geospatial and election data for India, from village boundaries to constituency results, ready to download, plus an in-browser map maker
 kind: dataset
 orgType: individual
-topics: [land, governance, transport, environment]
+topics: [land, elections, environment, transport]
 geography: [india]
-licensing: open
-license: CC-BY-4.0
+licensing: partly-open
+license: Varies by dataset
 access: free
 people:
   - name: Yashveer Singh
@@ -21,21 +21,22 @@ links:
     url: https://github.com/yashveeeeeeer/india-geodata/releases
 retrieval:
   bulkDownload: true
-  formats: [parquet, pmtiles, geojson, shp]
+  formats: [parquet, geojson, shp, pmtiles, geotiff, csv, gpkg]
 coverage:
   updated: irregular
 related: [datameet, survey-of-india-maps]
 added: 2026-09-15
 status: live
-verifiedAt: 2026-09-15
+verifiedAt: 2026-12-13
 ---
 
-India Geodata is an open-access repository curated by Yashveer Singh that consolidates and standardizes more than 1,800 geospatial files across India into modern, cloud-optimized formats.
+India Geodata is an open-access collection curated by Yashveer Singh that gathers geospatial data for India into one place and converts it into analysis-friendly formats.
 
-The collection harmonizes datasets from official sources (Survey of India, Local Government Directory, ISRO Bhuvan, Forest Survey of India, Ministry of Rural Development, WRIS) and civic data initiatives (DataMeet, SHRUG, OpenStreetMap). Key layers include:
-- **Administrative & Electoral**: Country, state, district, subdistrict, block, gram panchayat, village, and habitation boundaries, as well as parliamentary and assembly constituencies.
-- **Environment & Water**: Forest cover, coastal regulation zones, Digital Soil Map of the World polygons, multi-source flood event inventories, rivers, lakes, reservoirs, watersheds, and water body census data.
-- **Infrastructure & Facilities**: PMGSY rural road networks (GeoSadak), national highways, Indian Railways, inland waterways, and geocoded public health and educational facilities.
-- **India Map Maker**: A zero-install, client-side web tool (`yashveeeeeeer.github.io/india-geodata/maps/`) allowing users to paste tabular data (from CSV, Excel, or Google Sheets) and render clean choropleth maps exported as PNG, SVG, or PDF.
+It pulls together layers from official sources (Survey of India, Local Government Directory, ISRO Bhuvan, Forest Survey of India, WRIS, the Election Commission) and civic data projects (DataMeet, SHRUG, TCPD, OpenStreetMap). The site is organised into 14 sections:
+- **Administrative & Electoral**: State, district, subdistrict, block, gram panchayat, village and habitation boundaries, historical state boundaries, parliamentary and assembly constituencies, and election results from several sources.
+- **Population & Census**: Census 2011 boundaries and WorldPop population density.
+- **Environment & Water**: Forest cover, coastal regulation zones, air quality monitor coverage, cyclone tracks, earthquakes, elevation, flood inventories, rivers, watersheds and water bodies.
+- **Infrastructure & Services**: Roads, railways and waterways, energy, urban areas, post offices, police, health and education facilities, and nightlights.
+- **India Map Maker**: A zero-install, in-browser tool that turns pasted tabular data into choropleth maps exported as PNG, SVG or PDF.
 
-All layers are converted to analysis-friendly formats including GeoParquet, PMTiles, GeoJSONL, and Shapefiles, with large assets distributed via GitHub Releases.
+Files come as GeoParquet, GeoJSON, Shapefile, PMTiles and GeoTIFF, with some in CSV, GeoPackage and TopoJSON. Licences vary by dataset (CC0, CC BY, CC BY-NC-SA, GODL and source-specific terms such as TCPD's non-commercial terms), so check each dataset's page before reuse.

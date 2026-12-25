@@ -1547,7 +1547,35 @@ a { color: inherit; }
 
 #map {
   block-size: clamp(24rem, 62dvh, 40rem);
-  background: color-mix(in oklab, var(--ink) 4%, transparent);
+  background: color-mix(in oklab, var(--accent) 13%, var(--paper));
+}
+
+/* The basemap is drawn from the site's own tokens, so it follows the theme. */
+.bm { fill: none; fill-opacity: 1; stroke: none; }
+.bm-land { fill: color-mix(in oklab, var(--ink) 6%, var(--paper)); }
+.bm-india { fill: var(--paper); }
+.bm-lakes { fill: color-mix(in oklab, var(--accent) 13%, var(--paper)); }
+.bm-rivers { stroke: color-mix(in oklab, var(--accent) 32%, var(--paper)); stroke-width: 1; }
+.bm-states { stroke: color-mix(in oklab, var(--ink) 20%, var(--paper)); stroke-width: 0.75; }
+.bm-borders { stroke: color-mix(in oklab, var(--ink) 38%, var(--paper)); stroke-width: 1; }
+
+.bm-label span {
+  position: absolute;
+  translate: -50% -50%;
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-size: 0.6875rem;
+  color: var(--ink-muted);
+  text-shadow: 0 0 2px var(--paper), 0 0 2px var(--paper), 0 0 3px var(--paper);
+}
+
+/* Below the point it names, clear of any pin there. */
+.bm-city span { translate: -50% 0.5rem; }
+
+.bm-country span {
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .map-fallback {

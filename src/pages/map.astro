@@ -79,6 +79,8 @@ const schema = [
 <script>
   import L from 'leaflet'
   import 'leaflet/dist/leaflet.css'
+  import type { FeatureCollection } from 'geojson'
+  import basemapUrl from '../data/basemap.json?url'
 
   type Point = {
     id: string; name: string; blurb: string; kind: string
@@ -90,15 +92,6 @@ const schema = [
   const raw = document.getElementById('points')!.textContent ?? '[]'
   const points: Point[] = JSON.parse(raw)
   document.querySelector('.map-fallback')?.remove()
-
-  const TILES = {
-    light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-    dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-  }
-
-  const isDark = () =>
-    (document.documentElement.dataset.theme ??
-      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark'
 
   const kindColour = (kind: string) =>
     getComputedStyle(document.documentElement)
@@ -113,16 +106,52 @@ const schema = [
     worldCopyJump: true,
     zoomControl: true,
     attributionControl: true,
+    minZoom: 1,
+    // Far enough in to separate neighbouring pins in one city.
+    maxZoom: 13,
+    // Draw past the edges so a drag does not uncover blank map.
+    renderer: L.svg({ padding: 0.5 }),
   })
 
-  let tiles = L.tileLayer(isDark() ? TILES.dark : TILES.light, {
-    subdomains: 'abcd',
-    maxZoom: 18,
-    // Retina tiles are four times the bytes for a basemap this plain.
-    detectRetina: false,
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-  }).addTo(map)
+  /*
+    The basemap is one file served from this site, so it needs no key and no
+    third party. scripts/build-basemap.mjs makes it; its colours live in
+    global.css, which is why a theme change needs no work here.
+  */
+  const drawBasemap = async () => {
+    const data: FeatureCollection = await (await fetch(basemapUrl)).json()
+    map.createPane('labels').style.zIndex = '450' // above the land, below the pins
+
+    const labels: { marker: L.Marker; from: number; to: number }[] = []
+    L.geoJSON(data, {
+      filter: (f) => f.geometry.type !== 'Point',
+      interactive: false,
+      style: (f) => ({ className: `bm bm-${f!.properties.layer}` }),
+      attribution: 'Made with <a href="https://www.naturalearthdata.com/">Natural Earth</a>',
+    }).addTo(map)
+
+    for (const { geometry, properties: p } of data.features) {
+      if (geometry.type !== 'Point') continue
+      const [lng, lat] = geometry.coordinates
+      const icon = L.divIcon({
+        html: `<span>${esc(p!.name)}</span>`,
+        className: `bm-label bm-${p!.layer}`,
+        iconSize: [0, 0],
+      })
+      const marker = L.marker([lat, lng], { icon, pane: 'labels', interactive: false, keyboard: false })
+      labels.push({ marker, from: p!.from, to: p!.to })
+    }
+
+    const showLabels = () => {
+      const zoom = map.getZoom()
+      for (const { marker, from, to } of labels) {
+        if (zoom >= from && zoom <= to) marker.addTo(map)
+        else marker.remove()
+      }
+    }
+    map.on('zoomend', showLabels)
+    showLabels()
+  }
 
   /*
     Locations are city-level, so four Delhi organisations land on exactly
@@ -195,6 +224,7 @@ const schema = [
   // maxZoom matters: three Delhi entries share one coordinate, and
   // without a cap fitBounds would open at street level on an office.
   map.fitBounds(home, { padding: [56, 56], maxZoom: 6 })
+  drawBasemap()
 
   const toggle = document.querySelector<HTMLButtonElement>('[data-scope-toggle]')
   const label = document.querySelector('[data-scope-label]')
@@ -215,9 +245,8 @@ const schema = [
     })
   }
 
-  // Repaint on theme change: swap the basemap and re-read the tints.
+  // Repaint on theme change: re-read the tints.
   const repaint = () => {
-    tiles.setUrl(isDark() ? TILES.dark : TILES.light)
     for (const { marker, group } of markers) {
       const size = group.length === 1 ? 12 : 20
       marker.setIcon(
